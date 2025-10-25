@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard</title>
+
+    <!-- Boxicons & Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        font-family: "Rubik", sans-serif;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 90px;
+        background: #5b8ef7;
+        transition: width 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+        z-index: 1100;
+      }
+      .sidebar.open {
+        width: 250px;
+      }
+      .sidebar .toggle-btn {
+        font-size: 24px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        color: white;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 15px;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        text-decoration: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        transition: background 0.3s;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .sidebar span {
+        opacity: 0;
+        transition: opacity 0.3s;
+        white-space: nowrap;
+      }
+      .sidebar.open span {
+        opacity: 1;
+      }
+      #sideLogo {
+        border-radius: 10px;
+        width: 60px;
+        height: 40px;
+        transition: all 0.3s ease;
+      }
+      .sidebar.open #sideLogo {
+        width: 120px;
+        height: 60px;
+      }
+      .bx {
+        font-size: 28px;
+      }
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 90px;
+        right: 0;
+        width: calc(100% - 90px);
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 15px;
+        transition: all 0.3s;
+        z-index: 1000;
+        color: black;
+        background: #fff;
+      }
+      .sidebar.open ~ .topbar {
+        left: 250px;
+        width: calc(100% - 250px);
+      }
+      .profile-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+      }
+      .sidebar-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        background: transparent;
+        border: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .sidebar-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+
+      .sidebar-btn i {
+        font-size: 50px;
+      }
+      .content {
+        margin-top: 60px;
+        margin-left: 70px;
+        padding: 20px;
+        min-height: calc(100vh - 60px);
+        background: #f4f6fa;
+        transition: margin-left 0.3s;
+      }
+      .sidebar.open ~ .content {
+        margin-left: 230px;
+      }
+      .bx {
+        font-size: 50px;
+      }
+      .br {
+        position: relative;
+        left: -10px;
+        font-size: 40px;
+      }
+      .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        background: white;
+        padding: 15px;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+      .table thead th {
+        background: #f8f9fa;
+      }
+      .rolebtn {
+        border: none;
+        background: none;
+        cursor: pointer;
+        margin-right: 10px;
+      }
+      .rolebtn:focus,
+      .rolebtn:active {
+        color: #5b8ef7;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+      /* Chart heights */
+      .card canvas {
+        height: 220px !important;
+        max-height: 220px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="toggle-btn d-flex" onclick="toggleSidebar()">
+        <img src="assets/sideLogo1.png" alt="logo" id="sideLogo" />
+        <i class="br bx bx-chevron-right"></i>
+      </div>
+      <a href="StudentDashboard.html" class="active"
+        ><i class="bx bxs-dashboard"></i><span>Dashboard</span></a
+      >
+      <a href="StudentLeaveApply.html"
+        ><i class="bx bxs-calendar"></i><span>Leave Apply</span></a
+      >
+      <!-- <a href="#"><i class="bx bxs-cog"></i><span>Settings</span></a> -->
+      <button class="sidebar-btn" onclick="logout()">
+        <i class="bx bx-log-out"></i><span>Logout</span>
+      </button>
+    </div>
+
+    <!-- Topbar -->
+    <div class="topbar d-flex justify-content-between align-items-center px-3">
+      <h5 class="m-0">Student Dashboard</h5>
+      <div class="d-flex align-items-center gap-3">
+        <!-- Mark Attendance Button -->
+        <button
+          class="btn btn-sm btn-primary"
+          style="background: #5b8ef7; border: none; border-radius: 6px"
+          data-bs-toggle="modal"
+          data-bs-target="#markAttendanceModal"
+          onclick="setAllowedToCurrent()"
+        >
+          Mark Attendance
+        </button>
+
+        <span id="welcomeText" class="fw-semibold text-black"></span>
+      </div>
+    </div>
+
+    <!-- Modal: Mark Attendance -->
+    <div
+      class="modal fade"
+      id="markAttendanceModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Mark Attendance</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="attendanceForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Date</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="attendanceDate"
+                  readonly
+                />
+              </div>
+              <div class="mb-3 form-check">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="markPresent"
+                />
+                <label class="form-check-label" for="markPresent"
+                  >Mark as Present</label
+                >
+              </div>
+              <div class="text-end">
+                <button type="submit" class="btn btn-success">
+                  Save Attendance
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="container-fluid mt-4">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Total Classes</h6>
+              <h3>42</h3>
+              <p class="text-success">+3% this month</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Present Days</h6>
+              <h3>35</h3>
+              <p class="text-success">+5% this month</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Leaves Taken</h6>
+              <h3>5</h3>
+              <p class="text-danger">-1% this month</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Assignments</h6>
+              <h3>8</h3>
+              <p class="text-success">+2 completed</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row mt-4">
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Attendance Trend</h6>
+              <canvas id="studentLineChart"></canvas>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Leave Breakdown</h6>
+              <canvas id="studentPieChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Detail Card -->
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card p-3">
+              <h5>Logged-in Student Details</h5>
+              <p><strong>Name:</strong> <span id="studentName"></span></p>
+              <p>
+                <strong>Course:</strong>
+                <span id="studentCourse"></span>
+              </p>
+              <p>
+                <strong>Email:</strong>
+                <span id="studentEmail"></span>
+              </p>
+              <p>
+                <strong>Mobile:</strong>
+                <span id="studentMobile"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Feedback Modal -->
+    <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Attendance Status</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body" id="feedbackMessage"></div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Load student profile
+        fetch("StudentProfileServlet")
+          .then((res) => res.json())
+          .then((data) => {
+            if (!data.error) {
+              document.getElementById("studentName").textContent = data.name;
+              document.getElementById("studentCourse").textContent =
+                data.course;
+              document.getElementById("studentEmail").textContent = data.email;
+              document.getElementById("studentMobile").textContent =
+                data.mobile;
+            } else {
+              console.error(data.error);
+            }
+          })
+          .catch((err) => console.error("Fetch error:", err));
+
+        // Fill today’s date
+        const today = new Date().toISOString().split("T")[0];
+        if (document.getElementById("attendanceDate")) {
+          document.getElementById("attendanceDate").value = today;
+        }
+      });
+
+      function logout() {
+        fetch("LogoutServlet", {
+          method: "POST",
+          credentials: "same-origin",
+        })
+          .then((response) => response.text())
+          .then((text) => {
+            if (text.trim() === "logout_success") {
+              window.location.href = "Login.html";
+            } else {
+              window.location.href = "Login.html";
+            }
+          })
+          .catch(() => (window.location.href = "Login.html"));
+      }
+      //Charts
+      const lineCtx = document
+        .getElementById("studentLineChart")
+        .getContext("2d");
+      new Chart(lineCtx, {
+        type: "line",
+        data: {
+          labels: ["Week1", "Week2", "Week3", "Week4"],
+          datasets: [
+            {
+              label: "Attendance %",
+              data: [90, 85, 95, 80],
+              borderColor: "#5b8ef7",
+              backgroundColor: "rgba(91,142,247,0.2)",
+              fill: true,
+              tension: 0.3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+      const pieCtx = document
+        .getElementById("studentPieChart")
+        .getContext("2d");
+      new Chart(pieCtx, {
+        type: "pie",
+        data: {
+          labels: ["Present", "Absent", "Leave"],
+          datasets: [
+            {
+              data: [35, 5, 2],
+              backgroundColor: ["#28a745", "#dc3545", "#ffc107"],
+            },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false },
+      });
+
+      let count = 0;
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const logo = document.getElementById("sideLogo");
+        sidebar.classList.toggle("open");
+        if (count === 0) {
+          logo.src = "assets/logo1.png";
+          count = 1;
+        } else {
+          logo.src = "assets/sideLogo1.png";
+          count = 0;
+        }
+      }
+
+      fetch("Login")
+        .then((res) => res.json())
+        .then((data) => {
+          const username = data.username || "Guest";
+          const hour = new Date().getHours();
+          let greeting = "Good Evening";
+          if (hour < 12) greeting = "Good Morning";
+          else if (hour < 18) greeting = "Good Afternoon";
+          document.getElementById(
+            "welcomeText"
+          ).textContent = `${greeting}, ${username}`;
+        });
+      let ALLOWED_LAT = 11.061095;
+      let ALLOWED_LON = 76.991679;
+      let ALLOWED_RADIUS = 100;
+      function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * (Math.PI / 180);
+        const dLon = (lon2 - lon1) * (Math.PI / 180);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * (Math.PI / 180)) *
+            Math.cos(lat2 * (Math.PI / 180)) *
+            Math.sin(dLon / 2) *
+            Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      }
+      function showFeedback(msg) {
+        document.getElementById("feedbackMessage").innerHTML = msg;
+        const feedbackModal = new bootstrap.Modal(
+          document.getElementById("feedbackModal")
+        );
+        feedbackModal.show();
+      }
+      document
+        .getElementById("attendanceForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const attendanceModalEl = document.getElementById(
+            "markAttendanceModal"
+          );
+          const attendanceModal =
+            bootstrap.Modal.getInstance(attendanceModalEl) ||
+            new bootstrap.Modal(attendanceModalEl);
+          attendanceModal.hide();
+          const today = new Date().toISOString().split("T")[0];
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              function (position) {
+                const userLat = position.coords.latitude;
+                const userLon = position.coords.longitude;
+
+                const distance = getDistanceFromLatLonInMeters(
+                  ALLOWED_LAT,
+                  ALLOWED_LON,
+                  userLat,
+                  userLon
+                );
+
+                let status = "Absent";
+                let msg;
+                if (distance <= ALLOWED_RADIUS) {
+                  status = "Present";
+                  msg = `✅ Present<br>Distance: ${distance.toFixed(2)} m`;
+                } else {
+                  msg = `❌ Absent (outside radius)<br>Distance: ${distance.toFixed(
+                    2
+                  )} m`;
+                }
+                showFeedback("Saving attendance…");
+                fetch("MarkAttendanceServlet", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                  },
+                  body: `date=${encodeURIComponent(
+                    today
+                  )}&status=${encodeURIComponent(
+                    status
+                  )}&latitude=${userLat}&longitude=${userLon}`,
+                })
+                  .then((resp) => resp.text())
+                  .then((data) => {
+                    showFeedback(
+                      `${msg}<br><br><strong>Server response:</strong> ${data}`
+                    );
+                  })
+                  .catch((err) => {
+                    showFeedback("Error sending attendance: " + err);
+                  });
+              },
+              function () {
+                showFeedback("Location access denied. Cannot mark attendance.");
+              }
+            );
+          } else {
+            showFeedback("Geolocation not supported.");
+          }
+        });
+      function setAllowedToCurrent() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(function (position) {
+            userLat = position.coords.latitude;
+            userLon = position.coords.longitude;
+            showFeedback(`✅ Allowed location updated to your current position:<br>
+        ${ALLOWED_LAT}, ${ALLOWED_LON}`);
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

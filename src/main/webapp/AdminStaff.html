@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Management</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Fixed BoxIcons CDN -->
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        font-family: "Rubik", sans-serif;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 90px;
+        background: #5b8ef7;
+        transition: width 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+        z-index: 1100;
+      }
+      .sidebar.open {
+        width: 250px;
+      }
+      .sidebar .toggle-btn {
+        font-size: 24px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        color: white;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 15px;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        text-decoration: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        transition: background 0.3s;
+      }
+      .sidebar a:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .sidebar a.active {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .sidebar a.active i,
+      .sidebar a.active span {
+        color: #fff;
+        font-weight: bold;
+      }
+      .sidebar span {
+        opacity: 0;
+        transition: opacity 0.3s;
+        white-space: nowrap;
+      }
+      .sidebar.open span {
+        opacity: 1;
+      }
+      #sideLogo {
+        border-radius: 10px;
+        width: 60px;
+        height: 40px;
+        transition: all 0.3s ease;
+      }
+      .sidebar.open #sideLogo {
+        width: 120px;
+        height: 60px;
+        border-radius: 10px;
+      }
+      .bx {
+        padding: 0;
+        font-size: 24px; /* Reduced size for better appearance */
+      }
+
+      .br {
+        position: relative;
+        left: -10px;
+        padding: 0;
+        font-size: 40px;
+      }
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 90px;
+        right: 0;
+        width: calc(100% - 90px);
+        height: 60px;
+        padding: 0 15px;
+        z-index: 1000;
+        background-color: #f8f9fa;
+      }
+
+      .sidebar.open ~ .topbar {
+        left: 250px;
+        width: calc(100% - 250px);
+      }
+
+      .topbar-btn {
+        background: none;
+        border: none;
+        color: #0d6efd;
+        font-weight: 500;
+        padding: 6px 12px;
+        cursor: pointer;
+        position: relative;
+      }
+
+      .topbar-btn:hover {
+        color: #0a58ca;
+      }
+      .topbar-btn:focus::after {
+        content: "";
+        display: block;
+        width: 100%;
+        height: 2px;
+        background-color: #0d6efd;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+      }
+
+      .profile-img {
+        object-fit: cover;
+      }
+
+      .content {
+        margin-top: 60px;
+        margin-left: 90px;
+        padding: 20px;
+        min-height: calc(100vh - 60px);
+        background: #f4f6fa;
+        transition: margin-left 0.3s;
+      }
+      .sidebar.open ~ .content {
+        margin-left: 230px;
+      }
+      .table thead th {
+        background: #f8f9fa;
+      }
+      .sidebar-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        background: transparent;
+        border: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .sidebar-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .bx {
+        font-size: 50px;
+      }
+
+      .sidebar-btn i {
+        font-size: 24px; /* Reduced size */
+      }
+      .loading {
+        text-align: center;
+        padding: 20px;
+        color: #6c757d;
+      }
+      .error {
+        color: #dc3545;
+        padding: 10px;
+        background: #f8d7da;
+        border-radius: 5px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar" id="sidebar">
+      <div
+        class="toggle-btn d-flex justify-content-between"
+        onclick="toggleSidebar()"
+      >
+        <img
+          src="assets/sideLogo1.png"
+          alt="logo"
+          id="sideLogo"
+          class="sideLogo"
+        />
+        <i class="br bx bx-chevron-right"></i>
+      </div>
+      <a href="AdminDashboard.html">
+        <i class="bx bxs-dashboard"></i><span>Dashboard</span>
+      </a>
+      <a href="AdminStaff.html" class="active">
+        <i class="bx bxs-group"></i> <span>Staff</span>
+      </a>
+      <a href="AdminStudent.html"
+        ><i class="bx bxs-user"></i> <span>Students</span></a
+      >
+      <a href="LeaveRequest.html"
+        ><i class="bx bxs-calendar"></i><span>LeaveRequest</span></a
+      >
+
+      <a href="enqurie.html">
+        <i class="bx bxs-phone-call"></i><span>Enquiry</span>
+      </a>
+      <button class="sidebar-btn" onclick="logout()">
+        <i class="bx bx-log-out" style="font-size: 50px"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+
+    <!-- Topbar -->
+    <div
+      class="topbar d-flex justify-content-between align-items-center px-3 bg-light"
+    >
+      <h5 class="m-0 text-primary">Staff Details</h5>
+      <div class="d-flex align-items-center gap-4">
+        <button
+          class="topbar-btn active"
+          data-bs-toggle="modal"
+          data-bs-target="#editStaffModal"
+        >
+          Edit Staff
+        </button>
+        <button
+          class="topbar-btn"
+          data-bs-toggle="modal"
+          data-bs-target="#addModal"
+        >
+          Add
+        </button>
+        <span id="welcomeText" class="fw-semibold text-dark"></span>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <h3 class="mb-4">Staff Details</h3>
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <div
+            class="d-flex justify-content-between align-items-center w-100 mb-2"
+          >
+            <!-- Left side: Search box -->
+            <div class="flex-grow-1 me-2">
+              <input
+                type="text"
+                class="form-control"
+                id="filterStaff"
+                placeholder="Search staff (ID, Name, Email, Role, Mobile...)"
+              />
+            </div>
+
+            <!-- Right side: Buttons -->
+            <div>
+              <button
+                class="btn btn-success btn-sm"
+                onclick="downloadExcel('staffTable','Staff_Report.xlsx')"
+              >
+                Excel
+              </button>
+              <button
+                class="btn btn-danger btn-sm"
+                onclick="downloadPDF('staffTable','Staff_Report.pdf','Staff Report')"
+              >
+                PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <div id="staffLoading" class="loading">Loading staff data...</div>
+        <div id="staffError" class="error" style="display: none"></div>
+        <table
+          class="table table-striped align-middle"
+          id="staffTable"
+          style="display: none"
+        >
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Gender</th>
+              <th>Qualification</th>
+              <th>Experience</th>
+              <th>Role</th>
+              <th>Mobile</th>
+            </tr>
+          </thead>
+          <tbody id="staffBody"></tbody>
+          <!-- Fixed ID (lowercase 's') -->
+        </table>
+      </div>
+    </div>
+
+    <!-- Edit Staff Modal -->
+    <div
+      class="modal fade"
+      id="editStaffModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Staff Details</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="staffIdInput" class="form-label"
+                >Enter Staff ID</label
+              >
+              <input
+                type="number"
+                id="staffIdInput"
+                class="form-control"
+                placeholder="Enter Staff ID"
+              />
+            </div>
+            <button id="fetchStaffBtn" class="btn btn-primary mb-3">
+              Fetch Details
+            </button>
+
+            <form id="editStaffForm" style="display: none">
+              <input type="hidden" id="staffIdHidden" name="id" />
+
+              <div class="mb-2">
+                <label class="form-label">Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  id="editStaffName"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  id="editStaffEmail"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Password</label>
+                <input
+                  type="password"
+                  name="password"
+                  id="editStaffPassword"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Qualification</label>
+                <input
+                  type="text"
+                  name="qualification"
+                  id="editStaffQualification"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Experience</label>
+                <input
+                  type="number"
+                  name="experience"
+                  id="editStaffExperience"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Role</label>
+                <input
+                  type="text"
+                  name="role"
+                  id="editStaffRole"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Mobile Number</label>
+                <input
+                  type="text"
+                  name="mobile"
+                  id="editStaffMobile"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Gender</label>
+                <select name="gender" id="editStaffGender" class="form-control">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </form>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-success"
+              id="updateStaffBtn"
+              style="display: none"
+            >
+              Update
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div class="modal fade" id="addModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add New Staff</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addStaffForm">
+              <div class="mb-2">
+                <label class="form-label">Name</label>
+                <input
+                  type="text"
+                  id="addName"
+                  name="name"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input
+                  type="email"
+                  id="addEmail"
+                  name="email"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Password</label>
+                <input
+                  type="password"
+                  id="addPassword"
+                  name="password"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Gender</label>
+                <select
+                  id="addGender"
+                  name="gender"
+                  class="form-control"
+                  required
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Qualification</label>
+                <input
+                  type="text"
+                  id="addQualification"
+                  name="qualification"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Experience</label>
+                <input
+                  type="number"
+                  id="addExperience"
+                  name="experience"
+                  class="form-control"
+                  required
+                />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label">Role</label>
+                <input
+                  type="text"
+                  id="addRole"
+                  name="role"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Mobile Number</label>
+                <input
+                  type="text"
+                  id="addMobile"
+                  name="mobile"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="modal-footer">
+                <button
+                  class="btn btn-success"
+                  id="saveNewStaffBtn"
+                  formaction="AddStaff"
+                  formmethod="Post"
+                >
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-success text-white">
+            <h5 class="modal-title">Success</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">New staff added successfully!</div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-success"
+              data-bs-dismiss="modal"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fail Modal -->
+    <div class="modal fade" id="failModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Failed</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            Failed to add new staff. Please try again.
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-danger"
+              data-bs-dismiss="modal"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function logout() {
+        console.log("logout");
+        fetch("LogoutServlet", {
+          method: "POST",
+          credentials: "same-origin",
+        })
+          .then((response) => response.text())
+          .then((text) => {
+            // On success go back to login page
+            if (text.trim() === "logout_success") {
+              window.location.href = "Login.html";
+            } else {
+              // fallback
+              window.location.href = "Login.html";
+            }
+          })
+          .catch((error) => {
+            console.error("Logout error:", error);
+            window.location.href = "Login.html"; // fallback on error
+          });
+      }
+      // Excel Download
+      function downloadExcel(tableId, fileName) {
+        const table = document.getElementById(tableId);
+        if (table.style.display === "none") {
+          alert("No data available to download");
+          return;
+        }
+
+        let wb = XLSX.utils.table_to_book(table, { sheet: "Sheet1" });
+        XLSX.writeFile(wb, fileName);
+      }
+
+      // PDF Download
+      function downloadPDF(tableId, fileName, title) {
+        const table = document.getElementById(tableId);
+        if (table.style.display === "none") {
+          alert("No data available to download");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Add title
+        doc.setFontSize(16);
+        doc.text(title, 14, 15);
+
+        // Add current date
+        doc.setFontSize(10);
+        const now = new Date();
+        doc.text(
+          `Generated on: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`,
+          14,
+          22
+        );
+
+        // Extract table data
+        let rows = [];
+        for (let i = 0; i < table.rows.length; i++) {
+          let row = [];
+          for (let j = 0; j < table.rows[i].cells.length; j++) {
+            row.push(table.rows[i].cells[j].innerText);
+          }
+          rows.push(row);
+        }
+
+        // Add table
+        doc.setFontSize(8);
+        let y = 30;
+        const colWidth = 40;
+
+        // Add table headers with background
+        doc.setFillColor(52, 58, 64);
+        doc.setTextColor(255, 255, 255);
+        let x = 14;
+        const headerRow = rows[0];
+        headerRow.forEach((cell) => {
+          doc.rect(x, y, colWidth, 8, "F");
+          doc.text(cell, x + 2, y + 5);
+          x += colWidth;
+        });
+
+        // Add table rows
+        doc.setTextColor(0, 0, 0);
+        y += 8;
+        for (let i = 1; i < rows.length; i++) {
+          // Check if we need a new page
+          if (y > 270) {
+            doc.addPage();
+            y = 20;
+          }
+
+          let x = 14;
+          rows[i].forEach((cell) => {
+            doc.text(cell, x + 2, y + 5);
+            x += colWidth;
+          });
+          y += 8;
+        }
+
+        doc.save(fileName);
+      }
+
+      // Logout function
+      function logout() {
+        fetch("LogoutServlet", {
+          method: "POST",
+          credentials: "same-origin",
+        })
+          .then((response) => {
+            window.location.href = "login.html";
+          })
+          .catch((error) => {
+            console.error("Logout error:", error);
+            window.location.href = "login.html";
+          });
+      }
+
+      fetch("Login")
+        .then((res) => res.json())
+        .then((data) => {
+          const username = data.username || "Guest";
+          const hour = new Date().getHours();
+          let greeting = "Good Evening";
+          if (hour < 12) greeting = "Good Morning";
+          else if (hour < 18) greeting = "Good Afternoon";
+
+          document.getElementById(
+            "welcomeText"
+          ).textContent = `${greeting}, ${username}`;
+        })
+        .catch((err) => {
+          console.error("Error fetching user data:", err);
+          document.getElementById("welcomeText").textContent = "Welcome, Guest";
+        });
+
+      let count = 0;
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const logo = document.getElementById("sideLogo");
+        sidebar.classList.toggle("open");
+        if (count === 0) {
+          logo.src = "assets/logo1.png";
+          count = 1;
+        } else {
+          logo.src = "assets/sideLogo1.png";
+          count = 0;
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        const msg = params.get("msg");
+
+        if (msg === "success") {
+          const successModal = new bootstrap.Modal(
+            document.getElementById("successModal")
+          );
+          successModal.show();
+        } else if (msg === "fail") {
+          const failModal = new bootstrap.Modal(
+            document.getElementById("failModal")
+          );
+          failModal.show();
+        }
+
+        // Load staff data on page load
+        loadStaff();
+      });
+
+      //Utility: get context path
+      function getContextPath() {
+        return window.location.pathname.substring(
+          0,
+          window.location.pathname.indexOf("/", 2)
+        );
+      }
+
+      // Fetch Staff by ID
+      document
+        .getElementById("fetchStaffBtn")
+        .addEventListener("click", async () => {
+          const staffId = document.getElementById("staffIdInput").value.trim();
+          if (!staffId) return alert("Please enter Staff ID");
+
+          const contextPath = getContextPath();
+          const url = `${contextPath}/GetStaffServlet?id=${encodeURIComponent(
+            staffId
+          )}`;
+
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("Staff not found");
+            const staff = await res.json();
+
+            // Fill form fields
+            document.getElementById("staffIdHidden").value =
+              staff.Staff_ID || staff.id;
+            document.getElementById("editStaffName").value = staff.name;
+            document.getElementById("editStaffEmail").value = staff.email;
+            document.getElementById("editStaffPassword").value = staff.password;
+            document.getElementById("editStaffQualification").value =
+              staff.qualification;
+            document.getElementById("editStaffExperience").value =
+              staff.experience;
+            document.getElementById("editStaffRole").value = staff.role;
+            document.getElementById("editStaffMobile").value =
+              staff.mobile || staff.mobileNumber;
+            document.getElementById("editStaffGender").value = staff.gender;
+
+            // Show form and update button
+            document.getElementById("editStaffForm").style.display = "block";
+            document.getElementById("updateStaffBtn").style.display =
+              "inline-block";
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+
+      // Update Staff
+      document
+        .getElementById("updateStaffBtn")
+        .addEventListener("click", async () => {
+          const updatedStaff = {
+            id: document.getElementById("staffIdHidden").value,
+            name: document.getElementById("editStaffName").value,
+            email: document.getElementById("editStaffEmail").value,
+            password: document.getElementById("editStaffPassword").value,
+            qualification: document.getElementById("editStaffQualification")
+              .value,
+            experience: document.getElementById("editStaffExperience").value,
+            role: document.getElementById("editStaffRole").value,
+            mobile: document.getElementById("editStaffMobile").value,
+            gender: document.getElementById("editStaffGender").value,
+          };
+
+          const contextPath = getContextPath();
+          try {
+            const res = await fetch(`${contextPath}/UpdateStaffServlet`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(updatedStaff),
+            });
+
+            const text = await res.text();
+            if (text.includes("success")) {
+              alert("Staff updated successfully!");
+              bootstrap.Modal.getInstance(
+                document.getElementById("editStaffModal")
+              ).hide();
+              loadStaff(); // Reload staff table
+            } else {
+              throw new Error("Update failed");
+            }
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+
+      document
+        .getElementById("saveNewStaffBtn")
+        .addEventListener("click", async (e) => {
+          e.preventDefault();
+
+          const staffData = {
+            name: document.getElementById("addName").value,
+            email: document.getElementById("addEmail").value,
+            password: document.getElementById("addPassword").value,
+            gender: document.getElementById("addGender").value,
+            qualification: document.getElementById("addQualification").value,
+            experience: document.getElementById("addExperience").value,
+            role: document.getElementById("addRole").value,
+            mobile: document.getElementById("addMobile").value,
+          };
+
+          const contextPath = getContextPath();
+
+          try {
+            const res = await fetch(`${contextPath}/AddStaff`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json", // ✅ Tell server to expect JSON
+              },
+              body: JSON.stringify(staffData),
+            });
+
+            if (res.ok) {
+              const successModal = new bootstrap.Modal(
+                document.getElementById("successModal")
+              );
+              successModal.show();
+              bootstrap.Modal.getInstance(
+                document.getElementById("addModal")
+              ).hide();
+              document.getElementById("addStaffForm").reset();
+              loadStaff(); // Reload staff table
+            } else {
+              throw new Error("Failed to add staff");
+            }
+          } catch (err) {
+            const failModal = new bootstrap.Modal(
+              document.getElementById("failModal")
+            );
+            failModal.show();
+          }
+        });
+      async function loadStaff() {
+        const loadingElem = document.getElementById("staffLoading");
+        const errorElem = document.getElementById("staffError");
+        const tableElem = document.getElementById("staffTable");
+
+        loadingElem.style.display = "block";
+        errorElem.style.display = "none";
+        tableElem.style.display = "none";
+
+        try {
+          const contextPath = getContextPath();
+          const res = await fetch(`${contextPath}/GetStaff`);
+
+          if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+
+          const data = await res.json();
+          console.log("Staff data:", data);
+
+          const tbody = document.getElementById("staffBody");
+          tbody.innerHTML = "";
+
+          if (data && data.length > 0) {
+            data.forEach((staff) => {
+              tbody.innerHTML += `
+                <tr>
+                  <td>${staff.Staff_ID || staff.id}</td>
+                  <td>${staff.name}</td>
+                  <td>${staff.email}</td>
+                  <td>${staff.gender}</td>
+                  <td>${staff.qualification}</td>
+                  <td>${staff.experience}</td>
+                  <td>${staff.role}</td>
+                  <td>${staff.mobile || staff.mobileNumber}</td>
+                </tr>`;
+            });
+
+            tableElem.style.display = "table";
+          } else {
+            tbody.innerHTML =
+              '<tr><td colspan="8" class="text-center">No staff records found</td></tr>';
+            tableElem.style.display = "table";
+          }
+
+          loadingElem.style.display = "none";
+        } catch (err) {
+          console.error("Error loading Staff:", err);
+          loadingElem.style.display = "none";
+          errorElem.textContent = `Failed to load staff data: ${err.message}`;
+          errorElem.style.display = "block";
+        }
+      }
+
+      // Filter staff table as user types
+      document.getElementById("filterStaff").addEventListener("input", () => {
+        const filterValue = document
+          .getElementById("filterStaff")
+          .value.toLowerCase();
+        document.querySelectorAll("#staffTable tbody tr").forEach((row) => {
+          const cellsText = Array.from(row.querySelectorAll("td"))
+            .map((td) => td.innerText.toLowerCase())
+            .join(" ");
+          row.style.display = cellsText.includes(filterValue) ? "" : "none";
+        });
+      });
+    </script>
+  </body>
+</html>

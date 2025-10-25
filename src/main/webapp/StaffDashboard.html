@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Dashboard</title>
+
+    <!-- Boxicons & Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        font-family: "Rubik", sans-serif;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 90px;
+        background: #5b8ef7;
+        transition: width 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+        z-index: 1100;
+      }
+      .sidebar.open {
+        width: 250px;
+      }
+      .sidebar .toggle-btn {
+        font-size: 24px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        color: white;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 15px;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        text-decoration: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        transition: background 0.3s;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .sidebar span {
+        opacity: 0;
+        transition: opacity 0.3s;
+        white-space: nowrap;
+      }
+      .sidebar.open span {
+        opacity: 1;
+      }
+      #sideLogo {
+        border-radius: 10px;
+        width: 60px;
+        height: 40px;
+        transition: all 0.3s ease;
+      }
+      .sidebar.open #sideLogo {
+        width: 120px;
+        height: 60px;
+      }
+      .bx {
+        font-size: 28px;
+      }
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 90px;
+        right: 0;
+        width: calc(100% - 90px);
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 15px;
+        transition: all 0.3s;
+        z-index: 1000;
+        color: black;
+        background: #fff;
+      }
+      .sidebar.open ~ .topbar {
+        left: 250px;
+        width: calc(100% - 250px);
+      }
+      .profile-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+      }
+      .sidebar-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        background: transparent;
+        border: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+      .sidebar-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .content {
+        margin-top: 60px;
+        margin-left: 70px;
+        padding: 20px;
+        min-height: calc(100vh - 60px);
+        background: #f4f6fa;
+        transition: margin-left 0.3s;
+      }
+      .sidebar.open ~ .content {
+        margin-left: 230px;
+      }
+      .bx {
+        font-size: 50px;
+      }
+      .br {
+        position: relative;
+        left: -10px;
+        font-size: 40px;
+      }
+      .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        background: white;
+        padding: 15px;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+      .table thead th {
+        background: #f8f9fa;
+      }
+      /* Chart heights */
+      .card canvas {
+        height: 220px !important;
+        max-height: 220px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="toggle-btn d-flex" onclick="toggleSidebar()">
+        <img src="assets/sideLogo1.png" alt="logo" id="sideLogo" />
+        <i class="br bx bx-chevron-right"></i>
+      </div>
+      <a href="StaffDashboard.html" class="active"
+        ><i class="bx bxs-dashboard"></i><span>Dashboard</span></a
+      >
+      <a href="StaffLeaveApply.html"
+        ><i class="bx bxs-calendar"></i><span>Leave Apply</span></a
+      >
+      <button class="sidebar-btn" onclick="logout()">
+        <i class="bx bx-log-out"></i><span>Logout</span>
+      </button>
+    </div>
+
+    <!-- Topbar -->
+    <div class="topbar d-flex justify-content-between align-items-center px-3">
+      <h5 class="m-0">Staff Dashboard</h5>
+      <div class="d-flex align-items-center gap-3">
+        <!-- Mark Attendance Button -->
+        <button
+          class="btn btn-sm btn-primary"
+          style="background: #5b8ef7; border: none; border-radius: 6px"
+          data-bs-toggle="modal"
+          data-bs-target="#markAttendanceModal"
+          onclick="setAllowedToCurrent()"
+        >
+          Mark Attendance
+        </button>
+
+        <span id="welcomeText" class="fw-semibold text-black"></span>
+      </div>
+    </div>
+
+    <!-- Modal: Mark Attendance -->
+    <div
+      class="modal fade"
+      id="markAttendanceModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Mark Attendance</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="attendanceForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Date</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="attendanceDate"
+                  readonly
+                />
+              </div>
+              <div class="mb-3 form-check">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="markPresent"
+                />
+                <label class="form-check-label" for="markPresent"
+                  >Mark as Present</label
+                >
+              </div>
+              <div class="text-end">
+                <button type="submit" class="btn btn-success">
+                  Save Attendance
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+        <!-- Feedback Modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Attendance Status</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="feedbackMessage"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+    <!-- Content -->
+    <div class="content">
+      <div class="container-fluid mt-4">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Total Classes Taken</h6>
+              <h3>120</h3>
+              <p class="text-success">+5% this semester</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Leaves Approved</h6>
+              <h3>10</h3>
+              <p class="text-success">+2 this year</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Pending Leave Requests</h6>
+              <h3>2</h3>
+              <p class="text-danger">Action Needed</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center p-3">
+              <h6>Subjects Assigned</h6>
+              <h3>3</h3>
+              <p class="text-success">No changes</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row mt-4">
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Attendance Trend</h6>
+              <canvas id="staffLineChart"></canvas>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Leave Breakdown</h6>
+              <canvas id="staffPieChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staff Detail Card -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card p-3">
+      <h5>Logged-in Staff Details</h5>
+      <p><strong>Staff_ID:</strong> <span id="staffID"></span></p>
+      <p><strong>Name:</strong> <span id="staffName"></span></p>
+      <p><strong>Department:</strong> <span id="staffDept"></span></p>
+      <p><strong>Email:</strong> <span id="staffEmail"></span></p>
+      <p><strong>Mobile:</strong> <span id="staffMobile"></span></p>
+    </div>
+  </div>
+</div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+    	  // Call your backend to get logged-in staff details
+    	  fetch("GetStaffDetailsServlet") // your servlet URL
+    	    .then(res => res.json())
+    	    .then(data => {
+    	      // Example expected JSON from backend:
+    	      // { "name": "Jane Smith", "department": "CSE", "email": "jane@college.com", "mobile": "9876543210" }
+    	    console.log(data.name);
+    	      document.getElementById("staffID").textContent = data.staff_id;
+    	      document.getElementById("staffName").textContent = data.name;
+    	      document.getElementById("staffDept").textContent = data.department;
+    	      document.getElementById("staffEmail").textContent = data.email;
+    	      document.getElementById("staffMobile").textContent = data.mobile;
+    	    })
+    	    .catch(err => {
+    	      console.error("Error fetching staff details:", err);
+    	    });
+    	});
+    function logout() {
+   	 console.log("logout");
+     fetch('LogoutServlet', {
+       method: 'POST',
+       credentials: 'same-origin'
+     })
+       .then(response => response.text())
+       .then(text => {
+         // On success go back to login page
+         if (text.trim() === 'logout_success') {
+           window.location.href = 'Login.html';
+         } else {
+           // fallback
+           window.location.href = 'Login.html';
+         }
+       })
+       .catch(error => {
+         console.error('Logout error:', error);
+         window.location.href = 'Login.html'; // fallback on error
+       });
+   }
+      let count = 0;
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const logo = document.getElementById("sideLogo");
+        sidebar.classList.toggle("open");
+        if (count === 0) {
+          logo.src = "assets/logo1.png";
+          count = 1;
+        } else {
+          logo.src = "assets/sideLogo1.png";
+          count = 0;
+        }
+      }
+
+      fetch('Login') // URL mapped to your servlet
+      .then(res => res.json())
+      .then(data => {
+        const username = data.username || 'Guest';
+        const hour = new Date().getHours();
+        let greeting = "Good Evening";
+        if (hour < 12) greeting = "Good Morning";
+        else if (hour < 18) greeting = "Good Afternoon";
+
+        document.getElementById("welcomeText").textContent =
+          `${greeting}, ${username}`;
+      });
+
+      // Charts
+      const lineCtx = document
+        .getElementById("staffLineChart")
+        .getContext("2d");
+      new Chart(lineCtx, {
+        type: "line",
+        data: {
+          labels: ["Jan", "Feb", "Mar", "Apr"],
+          datasets: [
+            {
+              label: "Classes Conducted",
+              data: [30, 28, 35, 40],
+              borderColor: "#5b8ef7",
+              backgroundColor: "rgba(91,142,247,0.2)",
+              fill: true,
+              tension: 0.3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+
+      const pieCtx = document.getElementById("staffPieChart").getContext("2d");
+      new Chart(pieCtx, {
+        type: "pie",
+        data: {
+          labels: ["Approved Leaves", "Pending", "Rejected"],
+          datasets: [
+            {
+              data: [10, 2, 1],
+              backgroundColor: ["#28a745", "#ffc107", "#dc3545"],
+            },
+          ],
+        },
+        options: { responsive: true, maintainAspectRatio: false },
+      });
+
+      // Fill today's date automatically
+      document.addEventListener("DOMContentLoaded", () => {
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("attendanceDate").value = today;
+      });
+
+      // Handle form submission
+      document
+        .getElementById("attendanceForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const marked = document.getElementById("markPresent").checked;
+          if (marked) {
+            alert("Attendance marked for today!");
+          } else {
+            alert("Please tick 'Mark as Present' to submit attendance.");
+          }
+          // you can add an AJAX call here to send to backend servlet
+          const modal = bootstrap.Modal.getInstance(
+            document.getElementById("markAttendanceModal")
+          );
+          modal.hide();
+        });
+   // ========== CONFIG ==========
+      let ALLOWED_LAT = 11.061095;
+      let ALLOWED_LON = 76.991679;
+      let ALLOWED_RADIUS =100; // meters
+
+      // ========== Utility ==========
+      function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000; // Earth radius
+        const dLat = (lat2 - lat1) * (Math.PI / 180);
+        const dLon = (lon2 - lon1) * (Math.PI / 180);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * (Math.PI / 180)) *
+          Math.cos(lat2 * (Math.PI / 180)) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+      }
+
+      // ========== Feedback Modal ==========
+      function showFeedback(msg) {
+        document.getElementById("feedbackMessage").innerHTML = msg;
+        const feedbackModal = new bootstrap.Modal(document.getElementById("feedbackModal"));
+        feedbackModal.show();
+      }
+
+      // Attendance form submit
+      document.getElementById("attendanceForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        // Close the attendance modal immediately
+        const attendanceModalEl = document.getElementById('markAttendanceModal');
+        const attendanceModal = bootstrap.Modal.getInstance(attendanceModalEl)
+          || new bootstrap.Modal(attendanceModalEl);
+        attendanceModal.hide();
+
+        const today = new Date().toISOString().split("T")[0];
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            function (position) {
+              const userLat = position.coords.latitude;
+              const userLon = position.coords.longitude;
+
+              const distance = getDistanceFromLatLonInMeters(
+                ALLOWED_LAT,
+                ALLOWED_LON,
+                userLat,
+                userLon
+              );
+
+              let status = "Absent";
+              let msg;
+              if (distance <= ALLOWED_RADIUS) {
+                status = "Present";
+                msg = `✅ Present<br>Distance: ${distance.toFixed(2)} m`;
+              } else {
+                msg = `❌ Absent (outside radius)<br>Distance: ${distance.toFixed(2)} m`;
+              }
+
+              // Show feedback modal immediately
+              showFeedback("Saving attendance…");
+
+              // Send to backend servlet
+              fetch("MarkAttendanceServlet", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `date=${encodeURIComponent(today)}&status=${encodeURIComponent(
+                  status
+                )}&latitude=${userLat}&longitude=${userLon}`,
+              })
+                .then((resp) => resp.text())
+                .then((data) => {
+                  showFeedback(`${msg}<br><br><strong>Server response:</strong> ${data}`);
+                })
+                .catch((err) => {
+                  showFeedback("Error sending attendance: " + err);
+                });
+            },
+            function () {
+              showFeedback("Location access denied. Cannot mark attendance.");
+            }
+          );
+        } else {
+          showFeedback("Geolocation not supported.");
+        }
+      });
+
+      // Extra: Set allowed location to current
+      function setAllowedToCurrent() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(function (position) {
+            userLat = position.coords.latitude;
+            userLon = position.coords.longitude;
+            showFeedback(`✅ Allowed location updated to your current position:<br>
+            ${ALLOWED_LAT}, ${ALLOWED_LON}`);
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

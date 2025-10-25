@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+
+    <!-- Bootstrap & Boxicons -->
+    <link
+      href="https://cdn.boxicons.com/fonts/basic/boxicons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        font-family: "Rubik", sans-serif;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 90px;
+        background: #5b8ef7;
+        transition: width 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 10px;
+        z-index: 1100;
+      }
+      .sidebar.open {
+        width: 250px;
+      }
+      .sidebar .toggle-btn {
+        font-size: 24px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        color: white;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 5px 15px;
+      }
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        text-decoration: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        transition: background 0.3s;
+      }
+      .sidebar a:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+      .sidebar a.active {
+        background: rgba(255, 255, 255, 0.2); /* light overlay */
+        border-radius: 8px;
+      }
+
+      .sidebar a.active i,
+      .sidebar a.active span {
+        color: #fff; /* ensure text/icon visible */
+        font-weight: bold;
+      }
+      .sidebar span {
+        opacity: 0;
+        transition: opacity 0.3s;
+        white-space: nowrap;
+      }
+      .sidebar.open span {
+        opacity: 1;
+      }
+      #sideLogo {
+        border-radius: 10px;
+        width: 60px;
+        height: 40px;
+        transition: all 0.3s ease; /* smooth animation */
+      }
+
+      /* when sidebar is open, logo becomes larger */
+      .sidebar.open #sideLogo {
+        width: 120px;
+        height: 60px;
+        border-radius: 10px;
+      }
+
+      .bx {
+        font-size: 50px;
+      }
+      .topbar {
+        position: fixed;
+        top: 0;
+        left: 90px; /* adjust based on sidebar width */
+        right: 0;
+        width: calc(100% - 90px);
+        height: 60px;
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        transition: all 0.3s;
+        z-index: 1000;
+        color: black;
+        background: #fff; /* matches sidebar color */
+      }
+
+      .sidebar.open ~ .topbar {
+        left: 250px;
+        width: calc(100% - 250px);
+      }
+
+      .profile-img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #fff;
+      }
+
+      .content {
+        margin-top: 60px;
+        margin-left: 70px;
+        padding: 20px;
+        min-height: calc(100vh - 60px);
+        background: #f4f6fa;
+        transition: margin-left 0.3s;
+      }
+      .sidebar.open ~ .content {
+        margin-left: 230px;
+      }
+      .sidebar-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        background: transparent;
+        border: none;
+        margin: 15px 0;
+        font-size: 18px;
+        font-weight: 600;
+        width: 100%;
+        padding: 5px 15px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .sidebar-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+      }
+
+      .sidebar-btn i {
+        font-size: 50px;
+      }
+
+      .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        background: white;
+        padding: 15px;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+      .table thead th {
+        background: #f8f9fa;
+      }
+      .rolebtn {
+      	font-weight:600;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+      .rolebtn:active {
+        color: #5b8ef7;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+
+      /* Adjust chart card height */
+      .card canvas {
+        height: 360px !important; /* adjust height */
+        max-height: 360px;
+      }
+
+      /* Optional: reduce padding for the cards containing charts */
+      .card.p-3 {
+        padding: 10px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar" id="sidebar">
+      <div class="toggle-btn d-flex" onclick="toggleSidebar()">
+        <img
+          src="assets/sideLogo1.png"
+          alt="logo"
+          id="sideLogo"
+          class="sideLogo"
+        />
+        <i class="bx-chevron-right"></i>
+      </div>
+      <a href="AdminDashboard.html"
+        ><i class="bx bxs-dashboard"></i><span>Dashboard</span></a
+      >
+      <a href="AdminStaff.html"><i class="bx bxs-group"></i> <span>Staff</span></a>
+      <a href="AdminStudent.html"
+        ><i class="bx bxs-user"></i> <span>Students</span></a
+      >
+      <a href="LeaveRequest.html"
+        ><i class="bx bxs-calendar"></i><span>LeaveRequest</span></a
+      >
+      
+      <a href="enqurie.html"
+        ><i class="bx bxs-phone-ring"></i> <span>Enquiry</span></a
+      >
+      <button class="sidebar-btn" onclick="logout()">
+        <i class="bx bxs-last"></i> <span>Logout</span>
+      </button>
+    </div>
+    <div class="topbar d-flex justify-content-between align-items-center px-3">
+      <!-- Left part -->
+      <h5 class="m-0">Dashboard</h5>
+
+      <!-- Right part -->
+      <div class="d-flex align-items-center gap-3">
+        <span id="welcomeText" class="fw-semibold text-black"></span>
+      </div>
+    </div>
+    >
+    <div class="content">
+      <div class="container-fluid mt-4">
+        <div class="row g-3">
+          <div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Total Students</h6>
+    <h3 id="totalStudents">0</h3>
+    <p class="text-success">+10% this week</p>
+  </div>
+</div>
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Students Present</h6>
+    <h3 id="studentsPresent">0</h3>
+    <p class="text-success">+10% this week</p>
+  </div>
+</div>
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Total Staff</h6>
+    <h3 id="totalStaff">0</h3>
+    <p class="text-danger">-10% this week</p>
+  </div>
+</div>
+<div class="col-md-3">
+  <div class="card text-center p-3">
+    <h6>Present Staff</h6>
+    <h3 id="staffPresent">0</h3>
+    <p class="text-success">+10% this week</p>
+  </div>
+</div>
+
+        </div>
+        <!-- STUDENT Line Chart -->
+        <div class="row mt-4">
+          <!-- Line Chart (Students) -->
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Students Attendance (Line)</h6>
+              <canvas id="studentLineChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Line Chart (Staff) -->
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Staff Attendance (Line)</h6>
+              <canvas id="staffLineChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <!-- Pie Chart (Students) -->
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Students Attendance (Pie)</h6>
+              <canvas id="studentPieChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Pie Chart (Staff) -->
+          <div class="col-md-6">
+            <div class="card p-3">
+              <h6>Staff Attendance (Pie)</h6>
+              <canvas id="staffPieChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card p-3">
+              <h6>
+  <button class="rolebtn" id="btnStudents">Students</button>
+  <button class="rolebtn" id="btnStaffs">Staffs</button>
+</h6>
+<div class="table-responsive">
+  <table class="table table-striped align-middle" id="dataTable">
+    <thead>
+      <tr id="tableHeader">
+        <!-- dynamic header -->
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <!-- dynamic rows -->
+    </tbody>
+  </table>
+</div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+ // automatically fetch stats on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      // include context path if needed, e.g. '/SpringMVC_Demo/DashboardStatsServlet'
+      fetch('DashboardStatsServlet')
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('totalStudents').textContent = data.totalStudents ?? 0;
+          document.getElementById('studentsPresent').textContent = data.studentsPresent ?? 0;
+          document.getElementById('totalStaff').textContent = data.totalStaff ?? 0;
+          document.getElementById('staffPresent').textContent = data.staffPresent ?? 0;
+        })
+        .catch(err => console.error('Error loading dashboard stats', err));
+    });
+
+ // Show logout confirmation modal
+    function logout() {
+	 console.log("logout");
+  fetch('LogoutServlet', {
+    method: 'POST',
+    credentials: 'same-origin'
+  })
+    .then(response => response.text())
+    .then(text => {
+      // On success go back to login page
+      if (text.trim() === 'logout_success') {
+        window.location.href = 'Login.html';
+      } else {
+        // fallback
+        window.location.href = 'Login.html';
+      }
+    })
+    .catch(error => {
+      console.error('Logout error:', error);
+      window.location.href = 'Login.html'; // fallback on error
+    });
+}
+
+ // Example: get username from sessionStorage or server-side rendering
+    fetch('Login') // URL mapped to your servlet
+      .then(res => res.json())
+      .then(data => {
+        const username = data.username || 'Guest';
+        const hour = new Date().getHours();
+        let greeting = "Good Evening";
+        if (hour < 12) greeting = "Good Morning";
+        else if (hour < 18) greeting = "Good Afternoon";
+
+        document.getElementById("welcomeText").textContent =
+          `${greeting}, ${username}`;
+      });
+
+    let count = 0;
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const logo = document.getElementById("sideLogo");
+      sidebar.classList.toggle("open");
+      if (count === 0) {
+        logo.src = "assets/logo1.png";
+        count = 1;
+      } else {
+        logo.src = "assets/sideLogo1.png";
+        count = 0;
+      }
+    }
+    const ctxStudentLine = document
+      .getElementById("studentLineChart")
+      .getContext("2d");
+    new Chart(ctxStudentLine, {
+      type: "line",
+      data: {
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        datasets: [
+          {
+            label: "Student Attendance %",
+            data: [60, 70, 75, 80, 90, 85], // replace with DB values
+            borderColor: "#6C63FF",
+            backgroundColor: "rgba(108,99,255,0.1)",
+            tension: 0.3,
+            fill: true,
+            pointBackgroundColor: "#6C63FF",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } },
+      },
+    });
+
+    /* STAFF Line Chart */
+    const ctxStaffLine = document.getElementById("staffLineChart").getContext("2d");
+    new Chart(ctxStaffLine, {
+      type: "line",
+      data: {
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        datasets: [
+          {
+            label: "Staff Attendance %",
+            data: [80, 82, 88, 90, 92, 87], // replace with DB values
+            borderColor: "#4cd137",
+            backgroundColor: "rgba(76,209,55,0.1)",
+            tension: 0.3,
+            fill: true,
+            pointBackgroundColor: "#4cd137",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, max: 100 } },
+      },
+    });
+    /* STUDENT Pie Chart */
+    const ctxStudentPie = document.getElementById("studentPieChart").getContext("2d");
+
+    new Chart(ctxStudentPie, {
+      type: "doughnut",
+      data: {
+        labels: [
+          "Web Development",
+          "Java Programming",
+          "Python Programming",
+          "Data Science",
+          "UI/UX Design",
+          "Blockchain",
+          "C Programming",
+          "C++ Programming",
+          "Cloud-Computing",
+          "Finance",
+          "Robatics",
+          "Digital-Marketing",
+          "Graphical-Design",
+          "Networking",
+          "Devops"
+        ],
+        datasets: [
+          {
+            // Example student counts per course (replace with DB values)
+            data: [120, 150, 60, 50, 80, 45, 75, 65, 55, 30, 25, 40, 35, 20, 15],
+
+            // Colors for each slice (15 colors)
+            backgroundColor: [
+              "#6C63FF", // Web Development
+              "#00a8ff", // Java Programming
+              "#fbc531", // Python Programming
+              "#4cd137", // Data Science
+              "#9c88ff", // UI/UX Design
+              "#e84118", // Blockchain
+              "#7f8fa6", // C Programming
+              "#e1b12c", // C++ Programming
+              "#487eb0", // Cloud-Computing
+              "#f5f6fa", // Finance
+              "#718093", // Robatics
+              "#44bd32", // Digital-Marketing
+              "#c23616", // Graphical-Design
+              "#273c75", // Networking
+              "#192a56"  // Devops
+            ],
+
+            borderWidth: 1,
+            borderColor: "#fff"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: "bottom"
+          }
+        }
+      }
+    });
+
+
+    /* STAFF Pie Chart */
+    const ctxStaffPie = document.getElementById("staffPieChart").getContext("2d");
+
+new Chart(ctxStaffPie, {
+  type: "doughnut",
+  data: {
+    labels: [
+      "Web Development",
+      "Java Programming",
+      "Python Programming",
+      "Data Science",
+      "UI/UX Design",
+      "Blockchain",
+      "C Programming",
+      "C++ Programming",
+      "Cloud-Computing",
+      "Finance",
+      "Robatics",
+      "Digital-Marketing",
+      "Graphical-Design",
+      "Networking",
+      "Devops"
+    ],
+    datasets: [
+      {
+        // Replace these numbers with your DB values (same count as labels)
+        data: [40, 25, 15, 20, 10, 12, 8, 18, 22, 6, 9, 30, 17, 14, 5],
+
+        // Background colors for each slice
+        backgroundColor: [
+          "#4cd137", // Web Development
+          "#6C63FF", // Java Programming
+          "#00a8ff", // Python Programming
+          "#fbc531", // Data Science
+          "#9c88ff", // UI/UX Design
+          "#e84118", // Blockchain
+          "#7f8fa6", // C Programming
+          "#e1b12c", // C++ Programming
+          "#487eb0", // Cloud-Computing
+          "#f5f6fa", // Finance
+          "#718093", // Robatics
+          "#44bd32", // Digital-Marketing
+          "#c23616", // Graphical-Design
+          "#273c75", // Networking
+          "#192a56"  // Devops
+        ],
+
+        borderWidth: 1,
+        borderColor: "#fff"
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: "bottom"
+      }
+    }
+  }
+});
+
+    // Highlight active link based on current URL
+    document.querySelectorAll(".sidebar a").forEach((link) => {
+      if (link.href === window.location.href) {
+        link.classList.add("active");
+      }
+    });
+    document.getElementById("btnStudents").addEventListener("click", () => {
+    	fetch("GetStudentsWithAttendanceServlet")
+    	    .then(res => res.json())
+    	    .then(data => renderStudents(data));
+    	});
+
+    	document.getElementById("btnStaffs").addEventListener("click", () => {
+    		fetch("GetStaffWithAttendanceServlet")
+    	    .then(res => res.json())
+    	    .then(data => renderStaffs(data));
+    	});
+
+    	function renderStudents(data) {
+    	  const header = `
+    	    <th>Roll No</th>
+    	    <th>Name</th>
+    	    <th>Course</th>
+    	    <th>Age</th>
+    	    <th>Status</th>`;
+    	  document.getElementById("tableHeader").innerHTML = header;
+
+    	  let rows = "";
+    	  data.forEach(st => {
+    	    rows += `<tr>
+    	      <td>${st.rollNo}</td>
+    	      <td>${st.name}</td>
+    	      <td>${st.course}</td>
+    	      <td>${st.age}</td>
+    	      <td><span class="badge ${st.status==='Present'?'bg-success':'bg-danger'}">${st.status}</span></td>
+    	    </tr>`;
+    	  });
+    	  document.getElementById("tableBody").innerHTML = rows;
+    	}
+
+    	function renderStaffs(data) {
+    	  const header = `
+    	    <th>Staff ID</th>
+    	    <th>Name</th>
+    	    <th>Department</th>
+    	    <th>Email</th>
+    	    <th>Status</th>`;
+    	  document.getElementById("tableHeader").innerHTML = header;
+
+    	  let rows = "";
+    	  data.forEach(st => {
+    	    rows += `<tr>
+    	      <td>${st.staffId}</td>
+    	      <td>${st.name}</td>
+    	      <td>${st.department}</td>
+    	      <td>${st.Email}</td>
+    	      <td><span class="badge ${st.status==='Present'?'bg-success':'bg-danger'}">${st.status}</span></td>
+    	    </tr>`;
+    	  });
+    	  document.getElementById("tableBody").innerHTML = rows;
+    	}
+
+    </script>
+  </body>
+</html>
